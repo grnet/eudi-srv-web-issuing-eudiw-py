@@ -220,3 +220,22 @@ yarn-error.log*
 package-lock.json
 
 .vscode/**
+
+# IP file
+.config.ip
+
+# Local keys, regenerated on server startup
+app/static/jwks.json
+app/private/cookie_jwks.json
+
+# vim swap files
+*.sw*
+
+# Emacs backup files
+*~
+
+# Local development Docker stack (pki/make-ca.sh, bootstrap.sh).
+# Generated key material and certificates, regenerate, never commit.
+pki/out/
+.env
+
