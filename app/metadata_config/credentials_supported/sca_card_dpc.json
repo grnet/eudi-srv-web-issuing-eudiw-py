@@ -1,7 +1,7 @@
 {
    "eu.webuildconsortium.sca.card_dpc_sd_jwt":{
       "format":"dc+sd-jwt",
-      "vct":"https://demo.eudiw.grnet.gr/issuer/credentials/sca/card-dpc/1.0",
+      "vct":"https://webuildconsortium.eu/sca/sca-card-dpc/1.0",
       "scope":"eu.webuildconsortium.sca.card_dpc_sd_jwt",
       "cryptographic_binding_methods_supported":[
          "jwk"
@@ -37,6 +37,17 @@
                },
                "background_color":"#1A3C8F",
                "text_color":"#FFFFFF"
+            },
+            {
+               "name":"Κάρτα SCA (DPC)",
+               "locale":"el",
+               "description":"Ψηφιακό διαπιστευτήριο πληρωμής για την επιβεβαίωση πληρωμών με αυστηρή εξακρίβωση ταυτότητας πελάτη (SCA).",
+               "logo":{
+                  "uri":"https://demo.eudiw.grnet.gr/frontend/static/mastercard_logo.png",
+                  "alt_text":"Λογότυπο της κάρτας SCA (DPC)"
+               },
+               "background_color":"#1A3C8F",
+               "text_color":"#FFFFFF"
             }
          ],
          "claims":[
@@ -50,6 +61,10 @@
                   {
                      "name":"Credential ID",
                      "locale":"en"
+                  },
+                  {
+                     "name":"Αναγνωριστικό βεβαίωσης",
+                     "locale":"el"
                   }
                ]
             },
@@ -63,6 +78,10 @@
                   {
                      "name":"Payment Network",
                      "locale":"en"
+                  },
+                  {
+                     "name":"Δίκτυο πληρωμών",
+                     "locale":"el"
                   }
                ]
             },
@@ -76,6 +95,10 @@
                   {
                      "name":"Card ID",
                      "locale":"en"
+                  },
+                  {
+                     "name":"Αναγνωριστικό κάρτας",
+                     "locale":"el"
                   }
                ]
             },
@@ -89,6 +112,10 @@
                   {
                      "name":"Attestation Legal Category",
                      "locale":"en"
+                  },
+                  {
+                     "name":"Νομική κατηγορία βεβαίωσης",
+                     "locale":"el"
                   }
                ],
                "selective_disclosure":false
@@ -158,11 +185,6 @@
                   }
                }
             ]
-         },
-         "type_metadata":{
-            "extends":"https://webuildconsortium.eu/sca/sca-card-dpc/1.0",
-            "category":"urn:eu:europa:ec:eudi:sua:sca",
-            "transaction_data_types":["urn:eudi:sca:payment:1"]
          }
       }
    }

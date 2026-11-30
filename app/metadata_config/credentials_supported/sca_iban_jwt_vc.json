@@ -35,6 +35,15 @@
                   "uri": "https://issuer.bank.example/assets/logo.png",
                   "alt_text": "SCA IBAN Credential logo"
                }
+            },
+            {
+               "name": "Βεβαίωση SCA για IBAN",
+               "locale": "el",
+               "description": "Βεβαίωση για αυστηρή εξακρίβωση ταυτότητας πελάτη (SCA), συνδεδεμένη με IBAN.",
+               "logo": {
+                  "uri": "https://issuer.bank.example/assets/logo.png",
+                  "alt_text": "Λογότυπο της βεβαίωσης SCA για IBAN"
+               }
             }
          ],
          "claims": [
@@ -48,6 +57,10 @@
                   {
                      "name": "Subject identifier",
                      "locale": "en"
+                  },
+                  {
+                     "name": "Αναγνωριστικό υποκειμένου",
+                     "locale": "el"
                   }
                ],
                "selective_disclosure": false
@@ -62,6 +75,10 @@
                   {
                      "name": "Masked IBAN",
                      "locale": "en"
+                  },
+                  {
+                     "name": "IBAN με απόκρυψη",
+                     "locale": "el"
                   }
                ]
             },
@@ -76,6 +93,10 @@
                   {
                      "name": "IBAN",
                      "locale": "en"
+                  },
+                  {
+                     "name": "IBAN",
+                     "locale": "el"
                   }
                ],
                "issuer_conditions": {
@@ -92,6 +113,10 @@
                   {
                      "name": "National Bank Code",
                      "locale": "en"
+                  },
+                  {
+                     "name": "Εθνικός κωδικός τράπεζας",
+                     "locale": "el"
                   }
                ]
             },
@@ -106,6 +131,10 @@
                   {
                      "name": "BIC",
                      "locale": "en"
+                  },
+                  {
+                     "name": "BIC",
+                     "locale": "el"
                   }
                ],
                "issuer_conditions": {
@@ -129,6 +158,10 @@
                   {
                      "name": "Scheme Identifier",
                      "locale": "en"
+                  },
+                  {
+                     "name": "Αναγνωριστικό σχήματος πληρωμών",
+                     "locale": "el"
                   }
                ]
             },
@@ -143,6 +176,10 @@
                   {
                      "name": "Display Name",
                      "locale": "en"
+                  },
+                  {
+                     "name": "Εμφανιζόμενο όνομα",
+                     "locale": "el"
                   }
                ]
             },
@@ -164,6 +201,10 @@
                   {
                      "name": "Currency",
                      "locale": "en"
+                  },
+                  {
+                     "name": "Νόμισμα",
+                     "locale": "el"
                   }
                ]
             },
@@ -177,6 +218,10 @@
                   {
                      "name": "Attestation Legal Category",
                      "locale": "en"
+                  },
+                  {
+                     "name": "Νομική κατηγορία βεβαίωσης",
+                     "locale": "el"
                   }
                ],
                "selective_disclosure": false
@@ -190,9 +235,7 @@
          "organization_name": "Test SCA issuer",
          "attestation_legal_category": "non-qualified-EAA",
          "type_metadata": {
-            "extends": "https://webuildconsortium.eu/sca/sca-iban/1.0",
-            "category": "urn:eu:europa:ec:eudi:sua:sca",
-            "transaction_data_types": ["urn:eudi:sca:payment:1"]
+            "extends": "https://webuildconsortium.eu/sca/sca-iban/1.0"
          }
       }
    }
