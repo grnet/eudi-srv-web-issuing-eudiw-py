@@ -15,7 +15,7 @@
 # limitations under the License.
 #
 ###############################################################################
-from app import type_metadata
+from app.routes import type_metadata
 
 CONFIG = {
     "format": "dc+sd-jwt",
@@ -224,7 +224,7 @@ def _issued_disclosures(value, path=()):
 def test_published_disclosure_is_the_issued_one():
     """The type metadata says of every claim what the issued credential does
     (rb-e-receipt 5.1: the Type Metadata SHALL match the issued SD-JWT VC)."""
-    from app.formatter_func import sdjwtNestedClaims
+    from app.services.formatters import sdjwtNestedClaims
 
     for file_name in WE_BUILD_SD_JWT + ["sca_card_dpc.json"]:
         config = _config(file_name)
