@@ -49,6 +49,7 @@ from app.core.config import CONFIGURATION
 from app.core.constants import IMAGE_ATTRIBUTES
 from app.core.state import session_manager
 from app.repositories.status_store import record_issued_status
+from app.services.claims import is_disclosable, sd_flags
 from app.services.revocation_status import reserve_status_entry
 from app.utils.crypto import ec_coordinates, ec_public_jwk, jwk_curve, private_value_bytes
 from app.utils.dates import date_to_timestamp, format_date
@@ -253,28 +254,34 @@ def cbor2elems(mdoc: str) -> Dict[str, List[Tuple[str, Any]]]:
     return result
 
 
-def _disclosable_list(value: List[Any]) -> List[Any]:
-    """Makes the keys of dict elements of a list selectively disclosable.
+def _sd_key(name: str, sd: bool) -> Any:
+    """The claim name, wrapped in :class:`SDObj` when it is disclosable."""
+    return SDObj(value=name) if sd else name
 
-    Args:
-        value: Claim value list.
 
-    Returns:
-        The list with each dict element's keys wrapped in :class:`SDObj`.
-    """
-    return [
-        {SDObj(value=attribute): v for attribute, v in element.items()} if isinstance(element, dict) else element
-        for element in value
-    ]
+def _sd_value(value: Any, path: Tuple[str, ...], flags: Dict[Tuple[str, ...], bool]) -> Any:
+    """The value of the claim at ``path``, its object members made
+    disclosable as :func:`app.services.claims.is_disclosable` says, in every
+    array element."""
+    if isinstance(value, dict):
+        return {
+            _sd_key(k, is_disclosable(path + (k,), flags)): _sd_value(v, path + (k,), flags)
+            for k, v in value.items()
+        }
+    if isinstance(value, list):
+        return [_sd_value(element, path, flags) for element in value]
+    return value
 
 
 def sdjwtNestedClaims(claims: Dict[str, Any], credential_metadata: Dict[str, Any]) -> Dict[Any, Any]:
     """Wraps credential claims in :class:`SDObj` for selective disclosure.
 
-    Claims flagged ``selective_disclosure: false`` in the credential
-    metadata are kept as plain claims. Nested dicts / lists of dicts get
-    selectively disclosable members; each nationality is disclosable on
-    its own.
+    GRNET fork: one rule, :func:`app.services.claims.is_disclosable`, for
+    every depth and for the published type metadata
+    (:mod:`app.routes.type_metadata`): a claim's own
+    ``selective_disclosure`` flag decides; without one, a top-level claim
+    is disclosable, a second-level claim is if its parent is, and a deeper
+    claim is not. Each nationality is disclosable on its own.
 
     Args:
         claims: ``{claim_name: value}``.
@@ -283,24 +290,15 @@ def sdjwtNestedClaims(claims: Dict[str, Any], credential_metadata: Dict[str, Any
     Returns:
         The claims dict ready for :class:`SDJWTIssuer`.
     """
-    sd_map = {
-        claim_meta["path"][-1]: claim_meta.get("selective_disclosure", True)
-        for claim_meta in credential_metadata.get("credential_metadata", {}).get("claims", [])
-        if "overall_issuer_conditions" not in claim_meta
-    }
+    flags = sd_flags(credential_metadata.get("credential_metadata", {}).get("claims", []))
 
     nested: Dict[Any, Any] = {}
     for claim, value in claims.items():
-        if not sd_map.get(claim, True):
-            nested[claim] = value
-        elif isinstance(value, list) and claim == "nationalities":
+        sd = is_disclosable((claim,), flags)
+        if isinstance(value, list) and claim == "nationalities" and sd:
             nested[SDObj(value=claim)] = [SDObj(value=nationality) for nationality in value]
-        elif isinstance(value, list) and value:
-            nested[SDObj(value=claim)] = _disclosable_list(value)
-        elif isinstance(value, dict):
-            nested[SDObj(value=claim)] = {SDObj(value=attribute): v for attribute, v in value.items()}
         else:
-            nested[SDObj(value=claim)] = value
+            nested[_sd_key(claim, sd)] = _sd_value(value, (claim,), flags)
     return nested
 
 

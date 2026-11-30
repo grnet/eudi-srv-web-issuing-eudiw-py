@@ -219,9 +219,13 @@ class TestSdJwtAttributes:
         assert form["tags"] == {"type": "nationalities", "filled_value": None}
         nickname = form["nickname"]
         assert nickname["type"] == "list" and nickname["cardinality"] == {"max": 3}
-        # 'short' starts the first entry; 'long' carries its own cardinality, so it is merged into the first entry
-        assert nickname["attributes"][0]["short"]["attributes"] == [{"first": {"mandatory": False, "type": "string", "source": "user"}}]
-        assert nickname["attributes"][0]["cardinality"] == {"max": 1}
+        # GRNET fork: one entry per attribute, its conditions inside it, as for
+        # the mandatory attributes (not next to it, where the form took
+        # "cardinality" for an attribute of its own).
+        short, long = nickname["attributes"]
+        assert short["short"]["type"] == "list"
+        assert short["short"]["attributes"] == [{"first": {"mandatory": False, "type": "string", "source": "user"}}]
+        assert long == {"long": {"mandatory": False, "type": "string", "source": "user", "cardinality": {"max": 1}}}
         assert "family_name" not in form and "address" not in form
 
     def test_optional_nationalities(self):
@@ -235,7 +239,10 @@ class TestSdJwtAttributes:
             _claim(["n", "a"], mandatory=False, issuer_conditions={"cardinality": {"max": 1}}),
             _claim(["n", "b"], mandatory=False),
         ]
-        assert [sorted(entry) for entry in attrs.getOptionalAttributesSDJWT(claims)["n"]["attributes"]] == [["a", "cardinality"], ["b"]]
+        # GRNET fork: the cardinality inside "a", not an entry key of its own.
+        a, b = attrs.getOptionalAttributesSDJWT(claims)["n"]["attributes"]
+        assert a["a"]["cardinality"] == {"max": 1} and list(a) == ["a"]
+        assert list(b) == ["b"]
 
 
 class TestAttributesForm:

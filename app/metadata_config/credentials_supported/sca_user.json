@@ -37,6 +37,16 @@
                },
                "background_color":"#1A3C8F",
                "text_color":"#FFFFFF"
+            },
+            {
+               "name":"Βεβαίωση χρήστη SCA",
+               "locale":"el",
+               "logo":{
+                  "uri":"https://issuer.bank.cz/assets/sca-logo.png",
+                  "alt_text":"Λογότυπο της βεβαίωσης SCA της Bank CZ"
+               },
+               "background_color":"#1A3C8F",
+               "text_color":"#FFFFFF"
             }
          ],
          "claims":[
@@ -51,6 +61,10 @@
                   {
                      "name":"User identifier",
                      "locale":"en"
+                  },
+                  {
+                     "name":"Αναγνωριστικό χρήστη",
+                     "locale":"el"
                   }
                ]
             },
@@ -66,6 +80,10 @@
                   {
                      "name":"PSU identifier",
                      "locale":"en"
+                  },
+                  {
+                     "name":"Αναγνωριστικό χρήστη υπηρεσιών πληρωμών (PSU)",
+                     "locale":"el"
                   }
                ]
             },
@@ -80,6 +98,10 @@
                   {
                      "name":"Attestation legal category",
                      "locale":"en"
+                  },
+                  {
+                     "name":"Νομική κατηγορία βεβαίωσης",
+                     "locale":"el"
                   }
                ]
             }

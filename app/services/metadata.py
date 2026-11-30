@@ -89,7 +89,14 @@ def remove_keys(obj: Json, keys_to_remove: set[str]) -> Json:
         new_obj = {k: remove_keys(v, keys_to_remove) for k, v in obj.items() if k not in keys_to_remove}
         return new_obj or None
     if isinstance(obj, list):
-        new_list = [item for item in (remove_keys(i, keys_to_remove) for i in obj) if item is not None]
+        # GRNET fork: drop the items the removal left empty, but keep a None
+        # that was there: claim paths mark array elements with a null segment.
+        new_list = []
+        for item in obj:
+            cleaned = remove_keys(item, keys_to_remove)
+            if cleaned is None and item is not None:
+                continue
+            new_list.append(cleaned)
         return new_list or None
     return obj
 

@@ -28,6 +28,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import urllib.parse
 import uuid
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple, Union
@@ -36,7 +37,7 @@ import jwt
 import requests
 import werkzeug
 from jwcrypto import jwk
-from flask import Blueprint, Response, jsonify, redirect, request, session, url_for
+from flask import Blueprint, Response, jsonify, redirect, request, session
 from flask.helpers import make_response
 
 from app.core.config import CONFIGURATION
@@ -1118,7 +1119,14 @@ def credentialOffer() -> HandlerResult:
         session["credential_offer_URI"] = credential_offer_URI
         session["credential_offer_mode"] = offer_mode
         # 307 keeps the POST: /preauth is POST-only (it creates a pre-authorized code).
-        return redirect(url_for("preauth.preauthRed", credentials_id=json.dumps(credentials_id)), code=307)
+        # GRNET fork: from the public URL, like the other redirects: url_for
+        # gives /preauth, which misses the path the issuer is served under
+        # behind the proxy (e.g. /issuer).
+        return redirect(
+            f"{CONFIGURATION['service_url']}/preauth?"
+            + urllib.parse.urlencode({"credentials_id": json.dumps(credentials_id)}),
+            code=307,
+        )
 
     frontend_id = session.get("frontend_id")
     offer = authorization_code_offer(frontend_url(frontend_id), credentials_id, generate_unique_id())

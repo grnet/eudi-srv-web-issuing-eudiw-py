@@ -25,6 +25,7 @@ fills in dates and other issuer-controlled claims, and delegates signing to
 
 from __future__ import annotations
 
+import copy
 import datetime
 import json
 import logging
@@ -41,9 +42,11 @@ from app.services.attributes import (
     getOptionalAttributes,
     getOptionalAttributesSDJWT,
 )
+from app.services.claims import KEEP_SINGLE_GROUPS_AS_LISTS
 from app.services.countries import issuing_country_code
 from app.services.formatters import mdocFormatter, sdjwtFormatter
 from app.services.sca_card import add_special_claims, sca_card_display
+from app.services.webuild_claims import add_issuer_claims, check_presence_conditions, shape_claims
 from app.utils.dates import calculate_age, format_date
 
 logger = logging.getLogger(__name__)
@@ -123,6 +126,36 @@ def dynamic_formatter(
     return res
 
 
+def check_form_data(data: Dict[str, Any], credentials_requested: Optional[Iterable[str]]) -> Optional[str]:
+    """GRNET fork: why the requested credentials cannot be issued from the
+    form data, or ``None``.
+
+    Runs, on a copy of the data, the formatting the credential endpoint runs,
+    so a check that would fail there (a :class:`ValueError`, e.g. an IBAN's
+    check digits) fails while the user is still at the form. Other errors
+    are left to the credential endpoint, as before.
+
+    Args:
+        data: The user data (see :func:`app.services.presentation.form_formatter`).
+        credentials_requested: Credential configuration ids.
+
+    Returns:
+        The reason, or ``None``.
+    """
+    credentials_supported = oidc_metadata.get("credential_configurations_supported", {})
+    for credential_id in credentials_requested or []:
+        config = credentials_supported.get(credential_id)
+        if not config:
+            continue
+        try:
+            formatter(copy.deepcopy(data), "", credential_id, config["format"])
+        except ValueError as e:
+            return str(e)
+        except Exception:
+            logger.warning("Form data not checked for %s", credential_id, exc_info=True)
+    return None
+
+
 def formatter(
     data: Dict[str, Any], un_distinguishing_sign: str, scope: str, format: str
 ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
@@ -175,6 +208,11 @@ def formatter(
         data, issuer_claims, un_distinguishing_sign, today, expiry, requested_credential, doctype_config
     )
     normalize_list_and_type_fields(data, attributes_req, attributes_req2, requested_credential.get("scope"))
+    # GRNET fork: the JSON shape the claim metadata describes, and the
+    # rulebooks' conditional claims (app.services.webuild_claims).
+    if format == "dc+sd-jwt":
+        shape_claims(data, claims, single_groups_as_objects=scope not in KEEP_SINGLE_GROUPS_AS_LISTS)
+        check_presence_conditions(data, claims)
     populate_pdata(
         data,
         pdata,
@@ -276,6 +314,10 @@ def update_dates_and_special_claims(
     # GRNET fork: the WE BUILD claims (attestation_legal_category, credential_id,
     # network, card_id), see app.services.sca_card.
     add_special_claims(data, issuer_claims, doctype_config)
+    # GRNET fork: the other WE BUILD issuer claims (SCA subject, IBAN-OV
+    # account provider, issuing country, masked IBAN), see
+    # app.services.webuild_claims.
+    add_issuer_claims(data, issuer_claims, doctype_config)
 
 
 def _unwrap_json_object(value: Any) -> Any:
@@ -427,9 +469,14 @@ def credentialCreation(
     for proof in credential_request["proofs"]:
         device_publickey = proof.get("attestation", proof.get("jwt"))
         form_data = {**data, "issuing_country": issuing_country_code(country)}
-        credential_response["credentials"].append(
-            {"credential": dynamic_formatter(format, scope, form_data, device_publickey, session_id)}
-        )
+        # GRNET fork: the data checks (e.g. the IBAN's check digits, the
+        # rulebooks' conditional claims) normally fail at the form already
+        # (check_form_data); here they are an OID4VCI error, not a 500.
+        try:
+            credential = dynamic_formatter(format, scope, form_data, device_publickey, session_id)
+        except ValueError as e:
+            return {"error": "invalid_credential_request", "error_description": str(e)}
+        credential_response["credentials"].append({"credential": credential})
 
     # GRNET fork: the card's display meta-data, once for the card that all the
     # credentials of a batch are for (rb-sca-card-dpc, sections 2.9 and 4.1).
