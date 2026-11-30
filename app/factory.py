@@ -54,6 +54,8 @@ BLUEPRINTS = (
     ("app.routes.metadata", "metadata"),
     # GRNET fork: SD-JWT VC type metadata (WE BUILD rulebooks).
     ("app.routes.type_metadata", "type_metadata"),
+    # GRNET fork: PaSO credential metadata (app.paso; off unless paso.enabled).
+    ("app.paso.routes", "paso"),
 )
 
 

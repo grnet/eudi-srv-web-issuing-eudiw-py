@@ -1,0 +1,62 @@
+{
+  "urn:paso:sca:global:payment:1": {
+    "claims": [
+      {
+        "path": ["transaction_id"],
+        "mandatory": false
+      },
+      {
+        "path": ["amount"],
+        "mandatory": true,
+        "value_type": "iso_currency_amount",
+        "display": [
+          {"locale": "en", "name": "Amount"},
+          {"locale": "el", "name": "Ποσό"}
+        ]
+      },
+      {
+        "path": ["payee", "name"],
+        "mandatory": true,
+        "display": [
+          {"locale": "en", "name": "Payee"},
+          {"locale": "el", "name": "Δικαιούχος"}
+        ]
+      },
+      {
+        "path": ["payee", "id"],
+        "mandatory": true
+      },
+      {
+        "path": ["payee", "logo"],
+        "mandatory": false,
+        "value_type": "image",
+        "display": [
+          {"locale": "en", "name": "Payee logo"},
+          {"locale": "el", "name": "Λογότυπο δικαιούχου"}
+        ]
+      },
+      {
+        "path": ["payee", "logo#integrity"],
+        "mandatory": false
+      }
+    ],
+    "ui_labels": {
+      "transaction_title": [
+        {"locale": "en", "value": "Confirm this payment"},
+        {"locale": "el", "value": "Επιβεβαιώστε την πληρωμή"}
+      ],
+      "affirmative_action_label": [
+        {"locale": "en", "value": "Confirm payment"},
+        {"locale": "el", "value": "Επιβεβαίωση πληρωμής"}
+      ],
+      "denial_action_label": [
+        {"locale": "en", "value": "Cancel payment"},
+        {"locale": "el", "value": "Ακύρωση πληρωμής"}
+      ],
+      "security_hint": [
+        {"locale": "en", "value": "Check the payee and the amount before you confirm. Do not confirm a payment you did not start yourself."},
+        {"locale": "el", "value": "Ελέγξτε τον δικαιούχο και το ποσό πριν επιβεβαιώσετε. Μην επιβεβαιώνετε πληρωμή που δεν ξεκινήσατε εσείς."}
+      ]
+    }
+  }
+}

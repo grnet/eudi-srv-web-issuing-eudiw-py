@@ -58,6 +58,7 @@ from typing import Any, Callable, Dict, FrozenSet, Optional
 
 from app.core.config import CONFIGURATION
 from app.core.state import oidc_metadata_clean
+from app.paso.metadata import add_metadata_uris as add_paso_metadata_uris
 from app.services.metadata import METADATA_DIR, replace_domain, sign_issuer_metadata
 from app.utils.crypto import ec_signing_jwk_from_cert
 from app.utils.frontend import frontend_config
@@ -261,6 +262,9 @@ def build_frontend_metadata(frontend_id: str) -> FrontendMetadata:
     issuer_metadata = replace_domain(issuer_metadata, template_domain, backend_url)
 
     issuer_metadata["credential_issuer"] = frontend_url
+    # GRNET fork: PaSO Credentials name where their signed credential metadata
+    # is (app.paso; nothing while PaSO is off).
+    add_paso_metadata_uris(issuer_metadata["credential_configurations_supported"], frontend_id)
     issuer_metadata["authorization_servers"] = [authorization_server_issuer(frontend_id)]
     # GRNET fork: a frontend may name its own logo (logo_uri); upstream always
     # publishes the frontend's /ic-logo.png, the EUDI Wallet logo.
