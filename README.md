@@ -13,6 +13,8 @@ The service provides, by default, support for `mso_mdoc` and `SD-JWT-VC`formats,
 
 For authenticating the user, it requires the use of eIDAS node, OAUTH2 server or a simple form (for testing purposes).
 
+GRNET fork: the SCA credentials can be served as PaSO Credentials, with signed credential metadata (off by default). See [api_docs/paso.md](api_docs/paso.md).
+
 ### OpenId4VCI coverage
 
 This version of the EUDIW Issuer has support for the [OpenId for Verifiable Credential Issuance (Version 1.0)](https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0.html) protocol with the following coverage:

@@ -119,6 +119,22 @@ rate_limiting:
 #   tx_code_in_offer: false
 #   credential_offer_request: false
 
+# GRNET fork: PaSO (Payments and SCA for OpenID), app/paso.
+#   enabled: true serves the signed credential metadata of the PaSO
+#     Credentials (app/metadata_config/paso) at
+#     <service_url>/paso/credential-metadata/<frontend_id>/<configuration id>.
+#     Off by default; with it off the issuer behaves as without PaSO.
+#   signing_country: the country whose credential signing key and
+#     certificate (countries.<code>.keys._default) sign the metadata. PaSO
+#     wallets accept it only for credentials signed with the same
+#     certificate, so the PaSO Credentials must be issued by that country
+#     (the form, FC).
+#   metadata_validity_hours: lifetime (exp) of a signed metadata JWT.
+# paso:
+#   enabled: false
+#   signing_country: "FC"
+#   metadata_validity_hours: 24
+
 # Token status list service (revocation).
 #   take_url / set_url: endpoints that reserve and update status list entries.
 #   api_key: sent to that service. SECRET.
