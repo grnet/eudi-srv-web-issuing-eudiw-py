@@ -396,6 +396,16 @@ class TestCredentialOffers:
             response = client.post("/credential_offer", data=self._form(**{"Authorization Code Grant": "pre_auth_code"}))
         assert response.status_code == 307 and "/preauth?credentials_id=" in response.headers["Location"]
 
+    def test_pre_authorized_redirect_under_the_service_url(self, client, config):
+        """GRNET fork: the issuer is served under a path behind the proxy
+        (/issuer); the pre-authorized form is reached from the public URL,
+        not from /preauth."""
+        config["service_url"] = "https://host.example/issuer"
+        with patch.dict("app.core.state.oidc_metadata", {"credential_configurations_supported": {"pid": {}}}, clear=True):
+            response = client.post("/credential_offer", data=self._form(**{"Authorization Code Grant": "pre_auth_code"}))
+        assert response.status_code == 307
+        assert response.headers["Location"] == "https://host.example/issuer/preauth?credentials_id=%5B%22pid%22%5D"
+
     def test_authorization_code_offer_by_value(self, client, config):
         with patch.dict("app.core.state.oidc_metadata", {"credential_configurations_supported": {"pid": {}}}, clear=True), patch.dict(
             offer_store.credential_offer_references, {}, clear=True

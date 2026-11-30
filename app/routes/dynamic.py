@@ -55,6 +55,7 @@ from app.services.presentation import (
     presentation_formatter,
     verified_form_formatter,
 )
+from app.services.dynamic_formatter import check_form_data
 from app.services.sca_card import CARD_FIELD, sca_card_choice
 from app.utils.forms import parse_form
 from app.utils.frontend import frontend_url
@@ -384,6 +385,14 @@ def Dynamic_form() -> HandlerResult:
     except InvalidFormError as e:
         logger.warning(f", Session ID: {session_id}, Attribute form rejected: {safe(e)}")
         return "Invalid attribute form", HTTPStatus.BAD_REQUEST
+
+    # GRNET fork: data the credentials cannot be issued from (e.g. an IBAN
+    # with wrong check digits) is turned down now, with the reason, rather
+    # than when the wallet asks for the credential.
+    problem = check_form_data(cleaned_data, current_session.credentials_requested)
+    if problem:
+        return form_data_rejected(current_session, problem)
+
     session_manager.update_user_data(session_id=session_id, user_data=cleaned_data)
 
     presentation_data = presentation_formatter(
@@ -392,6 +401,27 @@ def Dynamic_form() -> HandlerResult:
         country=current_session.country,
     )
     return _display_authorization(current_session, presentation_data)
+
+
+def form_data_rejected(current_session: Any, problem: str) -> Response:
+    """GRNET fork: the frontend's error page, with why the form data cannot
+    be issued from (:func:`app.services.dynamic_formatter.check_form_data`).
+
+    Args:
+        current_session: The issuance session.
+        problem: The reason.
+
+    Returns:
+        The redirect to the frontend's error page.
+    """
+    return post_redirect_with_payload(
+        target_url=f"{frontend_url(current_session.frontend_id)}/internal_error",
+        data_payload={
+            "error": f"{problem}. Please go back and correct the form.",
+            "error_code": "Invalid form data",
+            "error_type": 400,
+        },
+    )
 
 
 @dynamic.route("/redirect_wallet", methods=["GET", "POST"])

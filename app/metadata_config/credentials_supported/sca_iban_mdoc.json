@@ -36,6 +36,15 @@
                   "uri": "https://issuer.bank.example/assets/logo.png",
                   "alt_text": "SCA IBAN Credential logo"
                }
+            },
+            {
+               "name": "Βεβαίωση SCA για IBAN",
+               "locale": "el",
+               "description": "Βεβαίωση για αυστηρή εξακρίβωση ταυτότητας πελάτη (SCA), συνδεδεμένη με IBAN.",
+               "logo": {
+                  "uri": "https://issuer.bank.example/assets/logo.png",
+                  "alt_text": "Λογότυπο της βεβαίωσης SCA για IBAN"
+               }
             }
          ],
          "claims": [
@@ -50,6 +59,10 @@
                   {
                      "name": "Subject identifier",
                      "locale": "en"
+                  },
+                  {
+                     "name": "Αναγνωριστικό υποκειμένου",
+                     "locale": "el"
                   }
                ]
             },
@@ -64,6 +77,10 @@
                   {
                      "name": "Masked IBAN",
                      "locale": "en"
+                  },
+                  {
+                     "name": "IBAN με απόκρυψη",
+                     "locale": "el"
                   }
                ]
             },
@@ -72,12 +89,17 @@
                   "eu.webuildconsortium.sca.iban.1",
                   "iban"
                ],
-               "mandatory": false,
-               "source": "issuer",
+               "mandatory": true,
+               "value_type": "string",
+               "source": "user",
                "display": [
                   {
                      "name": "IBAN",
                      "locale": "en"
+                  },
+                  {
+                     "name": "IBAN",
+                     "locale": "el"
                   }
                ]
             },
@@ -92,6 +114,10 @@
                   {
                      "name": "National Bank Code",
                      "locale": "en"
+                  },
+                  {
+                     "name": "Εθνικός κωδικός τράπεζας",
+                     "locale": "el"
                   }
                ]
             },
@@ -101,11 +127,16 @@
                   "bic"
                ],
                "mandatory": false,
-               "source": "issuer",
+               "value_type": "string",
+               "source": "user",
                "display": [
                   {
                      "name": "BIC",
                      "locale": "en"
+                  },
+                  {
+                     "name": "BIC",
+                     "locale": "el"
                   }
                ]
             },
@@ -115,17 +146,16 @@
                   "scheme_identifier"
                ],
                "mandatory": false,
-               "source": "issuer",
-               "issuer_conditions": {
-                  "cardinality": {
-                     "min": 1,
-                     "max": "n"
-                  }
-               },
+               "value_type": "string",
+               "source": "user",
                "display": [
                   {
                      "name": "Scheme Identifier",
                      "locale": "en"
+                  },
+                  {
+                     "name": "Αναγνωριστικό σχήματος πληρωμών",
+                     "locale": "el"
                   }
                ]
             },
@@ -135,11 +165,16 @@
                   "display_name"
                ],
                "mandatory": false,
-               "source": "issuer",
+               "value_type": "string",
+               "source": "user",
                "display": [
                   {
                      "name": "Display Name",
                      "locale": "en"
+                  },
+                  {
+                     "name": "Εμφανιζόμενο όνομα",
+                     "locale": "el"
                   }
                ]
             },
@@ -149,17 +184,16 @@
                   "currency"
                ],
                "mandatory": false,
-               "source": "issuer",
-               "issuer_conditions": {
-                  "cardinality": {
-                     "min": 1,
-                     "max": "n"
-                  }
-               },
+               "value_type": "string",
+               "source": "user",
                "display": [
                   {
                      "name": "Currency",
                      "locale": "en"
+                  },
+                  {
+                     "name": "Νόμισμα",
+                     "locale": "el"
                   }
                ]
             },
@@ -174,6 +208,10 @@
                   {
                      "name": "Attestation Legal Category",
                      "locale": "en"
+                  },
+                  {
+                     "name": "Νομική κατηγορία βεβαίωσης",
+                     "locale": "el"
                   }
                ]
             }

@@ -205,6 +205,18 @@ def _resolve_form_choices(cleaned_data: Dict[str, Any]) -> None:
             cleaned_data["age_over_18"] = False
 
 
+def _without_gaps(value: Any) -> Any:
+    """GRNET fork: the parsed form data without the ``{}`` and ``None`` that
+    :func:`_list_slot` pads unused list indexes with. A list item removed in
+    the form leaves its index unused; padding it would issue an empty entry.
+    A real item is never empty, as empty fields are not parsed."""
+    if isinstance(value, dict):
+        return {key: _without_gaps(child) for key, child in value.items()}
+    if isinstance(value, list):
+        return [_without_gaps(e) for e in value if e is not None and e != {}]
+    return value
+
+
 def form_formatter(form_data: Dict[str, Any], issuing_country: str) -> Dict[str, Any]:
     """Normalizes a submitted attribute form into the session user data.
 
@@ -233,7 +245,14 @@ def form_formatter(form_data: Dict[str, Any], issuing_country: str) -> Dict[str,
             continue
         if "option" in key and "on" in value:
             continue
+        # GRNET fork: the radio buttons of a choice between groups (e.g. a
+        # natural or a legal person) only steer the form; the chosen group is
+        # the data.
+        if key.endswith("_option"):
+            continue
         _set_nested(cleaned_data, key, value)
+
+    cleaned_data = _without_gaps(cleaned_data)
 
     _merge_places_of_work(cleaned_data)
     _fill_aliases(cleaned_data)
@@ -355,7 +374,10 @@ def _add_issuer_fields(
     today = datetime.date.today()
     data["estimated_issuance_date"] = format_date(today)
     data["estimated_expiry_date"] = format_date(today + datetime.timedelta(days=doctype_config["validity"]))
-    data["issuing_country"] = issuing_country_code(country)
+    # GRNET fork: as issued, a configured issuing country replaces the
+    # country the user authenticated with, e.g. "FC" for the form
+    # (app.services.webuild_claims.add_issuer_claims).
+    data["issuing_country"] = doctype_config.get("issuing_country", issuing_country_code(country))
 
     if credential_requested == SEAFARER_CONFIGURATION:
         data["issuing_authority_logo"] = cfgserv.issuing_authority_logo
