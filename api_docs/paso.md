@@ -31,7 +31,10 @@ All three support `urn:paso:sca:global:payment:1` (the Payment rulebook) with la
    - `Accept: application/jwt`: a `credential-metadata+jwt` (Proof Metadata §4). It is signed with the
      **same key and certificate (`x5c`) as the credentials**, so that the wallet's binding check holds (same root
      CA and same leaf Subject, Proof Metadata §6 step 6). `iss` is the frontend's URL, as in the credentials.
-     It is signed fresh on each request, valid for `metadata_validity_hours`.
+     It is valid for `metadata_validity_hours`. The same JWT is served until half of that has passed, then a
+     new one is signed (Proof Metadata §4: rotate before `exp`), so that an Authorizing Party can check a
+     presentation's `metadata_integrity` against the current JWT (Verify §3). There is one JWT per frontend,
+     credential and set of locales, kept in memory: a restart of the issuer signs new ones.
    - `Accept: application/json`, `*/*` or no `Accept`: the plain `credential_metadata` object.
    - Any other `Accept`: `406`. Unknown frontend, a credential that is not a PaSO Credential, a credential
      the frontend does not publish, or PaSO off: `404`.

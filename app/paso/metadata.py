@@ -28,6 +28,13 @@ configured signing country (D11), so that the wallet's credential binding
 check holds (Proof Metadata 6, step 6: same root CA, same leaf Subject).
 Its ``iss`` is the Credential Issuer Identifier of the frontend, as in the
 credentials (D12).
+
+Each signed form is kept and served again until half its validity has passed,
+then replaced (D24): Proof Metadata 4 has the Attestation Provider rotate the
+JWTs before their ``exp``, and the Authorizing Party checks a presentation's
+``metadata_integrity`` against the current one (Verify 3), which a JWT signed
+anew on every request would never match. The issuer runs as one process, so
+the JWTs are kept in memory; a restart signs new ones.
 """
 
 from __future__ import annotations
@@ -35,7 +42,8 @@ from __future__ import annotations
 import base64
 import copy
 import datetime
-from typing import Any, Dict, Iterable, List, Optional
+import threading
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 import jwt
 
@@ -55,6 +63,11 @@ DEFAULT_SIGNING_COUNTRY = "FC"
 DEFAULT_VALIDITY_HOURS = 24
 
 _loaded: Optional[paso_config.PasoConfig] = None
+
+#: The signed forms served (D24), by frontend, credential, locales, signing
+#: country and validity: the JWT and its ``iat``.
+_signed: Dict[Tuple[str, str, Tuple[str, ...], str, float], Tuple[str, int]] = {}
+_signed_lock = threading.Lock()
 
 
 def settings() -> Dict[str, Any]:
@@ -178,23 +191,42 @@ def signed_credential_metadata(
     locales: List[str],
     now: Optional[datetime.datetime] = None,
 ) -> str:
-    """The signed credential metadata JWT (Proof Metadata 4).
+    """The signed credential metadata JWT (Proof Metadata 4): the current one,
+    signed anew once half its validity has passed (D24).
 
     Args:
         frontend_id: The frontend, whose URL is the Credential Issuer
             Identifier (``iss``).
         credential_configuration_id: A PaSO Credential.
         locales: The locales to serve.
-        now: The time of issuance (tests).
+        now: The current time (tests).
 
     Returns:
         The compact JWT.
     """
     country = settings().get("signing_country") or DEFAULT_SIGNING_COUNTRY
     hours = settings().get("metadata_validity_hours") or DEFAULT_VALIDITY_HOURS
-    issued = now or datetime.datetime.now(datetime.timezone.utc)
-    format_, type_id = credential_type(credential_configuration_id)
+    current = now or datetime.datetime.now(datetime.timezone.utc)
+    key = (frontend_id, credential_configuration_id, tuple(locales), country, float(hours))
+    with _signed_lock:
+        kept = _signed.get(key)
+        if kept is not None and current.timestamp() < kept[1] + hours * 3600 / 2:
+            return kept[0]
+        token = _sign(frontend_id, credential_configuration_id, locales, country, hours, current)
+        _signed[key] = (token, int(current.timestamp()))
+        return token
 
+
+def _sign(
+    frontend_id: str,
+    credential_configuration_id: str,
+    locales: List[str],
+    country: str,
+    hours: float,
+    issued: datetime.datetime,
+) -> str:
+    """Signs a new credential metadata JWT, issued at ``issued``."""
+    format_, type_id = credential_type(credential_configuration_id)
     payload = {
         "iss": frontend_url(frontend_id),
         "sub": type_id,

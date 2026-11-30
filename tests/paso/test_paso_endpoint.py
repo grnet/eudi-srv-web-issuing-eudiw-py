@@ -95,6 +95,7 @@ def paso_on(monkeypatch, signer):
         remove_keys(copy.deepcopy(configs), INTERNAL_METADATA_KEYS),
     )
     monkeypatch.setattr(paso_metadata, "_loaded", None)
+    monkeypatch.setattr(paso_metadata, "_signed", {})
     return config
 
 
@@ -171,6 +172,48 @@ def test_configured_signing_country_and_lifetime(paso_on, client, signer):
     paso_on["paso"]["signing_country"] = "XX"
     payload = _decode(client.get(f"{URL}/fe1/{IBAN}", headers={"Accept": "application/jwt"}).get_data(as_text=True), signer[1])
     assert payload["exp"] - payload["iat"] == 2 * 3600
+
+
+# --- Rotation (Proof Metadata 4, Verify 3; DECISIONS.md D24) ----------------
+
+
+def _at(hours):
+    import datetime
+
+    return datetime.datetime(2026, 12, 1, tzinfo=datetime.timezone.utc) + datetime.timedelta(hours=hours)
+
+
+def test_same_jwt_until_half_its_validity(paso_on):
+    first = paso_metadata.signed_credential_metadata("fe1", IBAN, ["en", "el"], now=_at(0))
+    assert paso_metadata.signed_credential_metadata("fe1", IBAN, ["en", "el"], now=_at(11.9)) == first
+    renewed = paso_metadata.signed_credential_metadata("fe1", IBAN, ["en", "el"], now=_at(12))
+    assert renewed != first
+    assert jwt.decode(renewed, options={"verify_signature": False})["iat"] == int(_at(12).timestamp())
+    assert paso_metadata.signed_credential_metadata("fe1", IBAN, ["en", "el"], now=_at(23)) == renewed
+
+
+def test_one_jwt_per_frontend_credential_and_locales(paso_on):
+    base = paso_metadata.signed_credential_metadata("fe1", IBAN, ["en", "el"], now=_at(0))
+    others = [
+        paso_metadata.signed_credential_metadata("fe2", IBAN, ["en", "el"], now=_at(0)),
+        paso_metadata.signed_credential_metadata("fe1", CARD, ["en", "el"], now=_at(0)),
+        paso_metadata.signed_credential_metadata("fe1", IBAN, ["el"], now=_at(0)),
+    ]
+    assert len({base, *others}) == 4
+
+
+def test_new_jwt_when_the_signing_settings_change(paso_on):
+    first = paso_metadata.signed_credential_metadata("fe1", IBAN, ["en"], now=_at(0))
+    paso_on["paso"]["metadata_validity_hours"] = 2
+    second = paso_metadata.signed_credential_metadata("fe1", IBAN, ["en"], now=_at(0.5))
+    assert second != first
+    assert paso_metadata.signed_credential_metadata("fe1", IBAN, ["en"], now=_at(1.5)) != second  # 2 h: new after 1 h
+
+
+def test_endpoint_serves_the_current_jwt(client):
+    headers = {"Accept": "application/jwt", "Accept-Language": "el"}
+    first = client.get(f"{URL}/fe1/{IBAN}", headers=headers).get_data(as_text=True)
+    assert client.get(f"{URL}/fe1/{IBAN}", headers=headers).get_data(as_text=True) == first
 
 
 # --- Plain form and content negotiation (Proof Metadata 2) ------------------
