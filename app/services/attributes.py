@@ -36,6 +36,7 @@ import logging
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 from app.core.state import oidc_metadata
+from app.services.claims import by_name, form_hints
 
 logger = logging.getLogger(__name__)
 
@@ -398,7 +399,13 @@ def _nested_attribute_details(claim: Claim) -> Dict[str, Any]:
     Returns:
         The attribute details.
     """
-    return {"mandatory": claim["mandatory"], "type": claim["value_type"], "source": claim["source"]}
+    # GRNET fork: with the claim's input hints (claims.form_hints).
+    return {
+        "mandatory": claim["mandatory"],
+        "type": claim["value_type"],
+        "source": claim["source"],
+        **form_hints(claim),
+    }
 
 
 def _copy_conditions(target: Dict[str, Any], claim: Claim, keys: Iterable[str]) -> None:
@@ -440,7 +447,12 @@ def _mandatory_sdjwt_entry(claim: Claim, attributes_form: AttributesForm) -> Non
         }
         return
     if "value_type" in claim:
-        attributes_form[attribute_name] = {"type": claim["value_type"], "filled_value": None, "mandatory": True}
+        attributes_form[attribute_name] = {
+            "type": claim["value_type"],
+            "filled_value": None,
+            "mandatory": True,
+            **form_hints(claim),
+        }
     if "issuer_conditions" in claim:
         _copy_conditions(attributes_form[attribute_name], claim, ["cardinality"])
         if (claim.get("value_type") or "").endswith("_attributes"):
@@ -485,6 +497,8 @@ def getMandatoryAttributesSDJWT(claims: Iterable[Claim]) -> AttributesForm:
     Returns:
         The attributes form.
     """
+    # GRNET fork: paths by name, without the null (array element) segments.
+    claims = by_name(claims)
     attributes_form: AttributesForm = {}
     level1_claims, level2_claims, level3_claims = _split_sdjwt_claims(claims, attributes_form, True)
 
@@ -522,7 +536,7 @@ def _optional_sdjwt_entry(claim: Claim, attributes_form: AttributesForm) -> None
         }
         return
     if "value_type" in claim:
-        attributes_form[attribute_name] = {"type": claim["value_type"], "filled_value": None}
+        attributes_form[attribute_name] = {"type": claim["value_type"], "filled_value": None, **form_hints(claim)}
     if "issuer_conditions" in claim:
         _copy_conditions(attributes_form[attribute_name], claim, ["cardinality"])
 
@@ -535,15 +549,12 @@ def _add_optional_level2(claim: Claim, parent: Dict[str, Any]) -> None:
         parent: The parent's form entry (mutated).
     """
     parent["type"] = "list"
-    attributes: Dict[str, Any] = {claim["path"][1]: _nested_attribute_details(claim)}
-    _copy_conditions(attributes, claim, ["cardinality", "not_used_if"])
-
-    if "attributes" not in parent:
-        parent["attributes"] = [attributes]
-    elif "cardinality" in parent["attributes"][0]:
-        parent["attributes"].append(attributes)
-    else:
-        parent["attributes"][0].update(attributes)
+    details = _nested_attribute_details(claim)
+    # GRNET fork: the conditions inside the attribute, as in
+    # getMandatoryAttributesSDJWT: next to it, the form took them for
+    # attributes of their own ("Cardinality").
+    _copy_conditions(details, claim, ["cardinality", "not_used_if"])
+    parent.setdefault("attributes", []).append({claim["path"][1]: details})
 
 
 def getOptionalAttributesSDJWT(claims: Iterable[Claim]) -> AttributesForm:
@@ -555,6 +566,8 @@ def getOptionalAttributesSDJWT(claims: Iterable[Claim]) -> AttributesForm:
     Returns:
         The attributes form.
     """
+    # GRNET fork: paths by name, without the null (array element) segments.
+    claims = by_name(claims)
     attributes_form: AttributesForm = {}
     level1_claims, level2_claims, level3_claims = _split_sdjwt_claims(claims, attributes_form, False)
 
@@ -571,6 +584,10 @@ def getOptionalAttributesSDJWT(claims: Iterable[Claim]) -> AttributesForm:
             continue
         for attribute in attributes_form[attribute_name]["attributes"]:
             if level2_name in attribute:
+                # GRNET fork: a second-level group is a list of its
+                # third-level attributes, as in getMandatoryAttributesSDJWT.
+                if "attributes" not in attribute[level2_name]:
+                    attribute[level2_name]["type"] = "list"
                 attribute[level2_name].setdefault("attributes", []).append(
                     {level3_name: _nested_attribute_details(claim)}
                 )

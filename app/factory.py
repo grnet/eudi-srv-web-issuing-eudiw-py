@@ -52,6 +52,8 @@ BLUEPRINTS = (
     ("app.routes.dynamic", "dynamic"),
     ("app.routes.preauth", "preauth"),
     ("app.routes.metadata", "metadata"),
+    # GRNET fork: SD-JWT VC type metadata (WE BUILD rulebooks).
+    ("app.routes.type_metadata", "type_metadata"),
 )
 
 

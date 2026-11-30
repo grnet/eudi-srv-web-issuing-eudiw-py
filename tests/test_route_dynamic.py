@@ -1346,6 +1346,34 @@ class TestFormFormatter:
         assert result["birth_date"] == "1990-01-01"
         assert result["issuing_country"] == "EU"
 
+    def test_removed_list_items_leave_no_empty_entries(self):
+        """GRNET fork: items removed in the form leave unused indexes; no
+        empty entry is issued for them."""
+        from app.services.presentation import form_formatter
+
+        form_data = {
+            # products[1] was removed, and the first VAT line of products[2]
+            "products[0][name]": "Coffee",
+            "products[2][name]": "Tea",
+            "products[2][vats][1][vat_rate]": "13",
+        }
+
+        result = form_formatter(form_data, issuing_country="EU")
+
+        assert result["products"] == [
+            {"name": "Coffee"},
+            {"name": "Tea", "vats": [{"vat_rate": "13"}]},
+        ]
+
+    def test_group_choice_radios_are_not_data(self):
+        """GRNET fork: the radio buttons of a choice between groups only steer
+        the form."""
+        from app.services.presentation import form_formatter
+
+        result = form_formatter({"representative[0][person_option]": "natural_person", "family_name": "Doe"}, issuing_country="EU")
+
+        assert "representative" not in result and result["family_name"] == "Doe"
+
     def test_skip_empty_values(self):
         """Test that empty values are skipped"""
         from app.services.presentation import form_formatter
@@ -1724,6 +1752,19 @@ class TestPresentationFormatter:
 
         yield
         patch.stopall()
+
+    def test_issuing_country_as_issued(self):
+        """GRNET fork: a configured issuing country is shown, as it is the one
+        issued; otherwise the country the user authenticated with."""
+        from app.services.presentation import presentation_formatter
+
+        def shown():
+            return presentation_formatter({}, self.credentials_requested, self.country)["PID (mDL)"]["issuing_country"]
+
+        assert shown() == "EU"
+        pid = self.mock_metadata["credential_configurations_supported"]["eu.europa.ec.eudi.pid_mdoc"]
+        pid["issuer_config"]["issuing_country"] = "GR"
+        assert shown() == "GR"
 
     def test_basic_presentation_data_structure(self):
         """Test basic structure of presentation data"""

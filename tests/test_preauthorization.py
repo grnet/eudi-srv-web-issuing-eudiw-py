@@ -107,6 +107,31 @@ def mock_configuration():
 class TestPreauthRed:
     """Test the /preauth route."""
 
+    @patch("app.routes.preauth.sca_card_choice")
+    @patch("app.routes.preauth.request_preauth_token", return_value="test_session_id")
+    @patch("app.routes.preauth.getAttributesForm", return_value={})
+    @patch("app.routes.preauth.getAttributesForm2", return_value={})
+    @patch("app.routes.preauth.post_redirect_with_payload")
+    def test_preauth_red_offers_the_card_choice(
+        self, mock_post_redirect, mock_getattr2, mock_getattr1, mock_request_token,
+        mock_card_choice, client, mock_session_manager, mock_configuration,
+    ):
+        """GRNET fork: an SCA-Card (DPC) asked for with a pre-authorized offer
+        gets the same card choice as in the other form flows."""
+        from flask import Response
+
+        choice = {"type": "card_choice", "mandatory": True, "options": []}
+        mock_card_choice.return_value = choice
+        mock_post_redirect.return_value = Response("redirect", status=302)
+        credential = "eu.webuildconsortium.sca.card_dpc_sd_jwt"
+
+        with patch.dict("app.core.state.oidc_metadata", {"credential_configurations_supported": {credential: {}}}):
+            client.post(f'/preauth?credentials_id=["{credential}"]')
+
+        mock_card_choice.assert_called_once_with([credential])
+        payload = mock_post_redirect.call_args.kwargs["data_payload"]
+        assert payload["mandatory_attributes"]["card"] == choice
+
     @patch("app.routes.preauth.request_preauth_token")
     @patch("app.routes.preauth.getAttributesForm")
     @patch("app.routes.preauth.getAttributesForm2")
@@ -228,6 +253,28 @@ class TestPreauthRed:
 
 class TestPreauthForm:
     """Test the /preauth_form route."""
+
+    @patch("app.routes.preauth.check_form_data", return_value="The IBAN check digits are wrong")
+    @patch("app.routes.preauth.form_formatter", return_value={"iban": "DE00"})
+    @patch("app.routes.dynamic.post_redirect_with_payload")
+    def test_preauth_form_turns_down_bad_data(
+        self, mock_post_redirect, mock_form_formatter, mock_check,
+        client, mock_session_manager, mock_configuration,
+    ):
+        """GRNET fork: data the credentials cannot be issued from is turned
+        down at the form, with the reason, and not stored."""
+        from flask import Response
+
+        mock_post_redirect.return_value = Response("redirect", status=302)
+        with client.session_transaction() as sess:
+            sess["session_id"] = "test_session_id"
+
+        client.post("/preauth_form", data={"iban": "DE00", "proceed": "true"})
+
+        kwargs = mock_post_redirect.call_args.kwargs
+        assert kwargs["target_url"].endswith("/internal_error")
+        assert kwargs["data_payload"]["error"].startswith("The IBAN check digits are wrong")
+        mock_session_manager.update_user_data.assert_not_called()
 
     @patch("app.routes.preauth.form_formatter")
     @patch("app.routes.preauth.presentation_formatter")
