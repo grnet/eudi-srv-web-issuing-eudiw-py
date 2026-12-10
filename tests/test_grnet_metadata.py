@@ -45,3 +45,13 @@ def test_issuer_filled_legal_category_has_a_value(configuration):
     issuer_claims = {c["path"][-1] for c in _claims(configuration) if c.get("source") == "issuer"}
     if "attestation_legal_category" in issuer_claims:
         assert configuration["issuer_config"].get("attestation_legal_category")
+
+
+@pytest.mark.parametrize("configuration", list(_configurations()))
+def test_mdoc_pid_has_only_place_of_birth(configuration):
+    """The PID rulebook's mdoc element is place_of_birth; birth_place would ask
+    the user for it a second time."""
+    if configuration.get("doctype") == "eu.europa.ec.eudi.pid.1":
+        elements = [c["path"][-1] for c in _claims(configuration)]
+        assert "place_of_birth" in elements
+        assert "birth_place" not in elements
