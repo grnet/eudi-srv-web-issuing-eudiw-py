@@ -31,3 +31,17 @@ def test_signing_algorithms_have_the_type_of_their_format(configuration):
         assert all(isinstance(a, int) and not isinstance(a, bool) for a in algorithms), algorithms
     elif configuration["format"] == "dc+sd-jwt":
         assert all(isinstance(a, str) for a in algorithms), algorithms
+
+
+def _claims(configuration):
+    # Health ID also lists its issuing conditions here, without a path.
+    return [c for c in configuration["credential_metadata"]["claims"] if "path" in c]
+
+
+@pytest.mark.parametrize("configuration", list(_configurations()))
+def test_issuer_filled_legal_category_has_a_value(configuration):
+    """The issuer copies attestation_legal_category from issuer_config, so a
+    configuration with the claim but no value cannot be issued (KeyError)."""
+    issuer_claims = {c["path"][-1] for c in _claims(configuration) if c.get("source") == "issuer"}
+    if "attestation_legal_category" in issuer_claims:
+        assert configuration["issuer_config"].get("attestation_legal_category")
