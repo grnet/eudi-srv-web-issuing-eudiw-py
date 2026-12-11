@@ -258,6 +258,12 @@ credential_auth_methods:
     # nothing: its cards are pre-loaded.
     - eu.webuildconsortium.sca.user_mdoc
     - eu.webuildconsortium.sca.card_dpc_sd_jwt
+    - eu.webuildconsortium.sca.iban_mdoc
+    - eu.webuildconsortium.sca.iban_sd_jwt
+    - eu.webuildconsortium.iban_ov_sd_jwt
+    - eu.webuildconsortium.eucc_sd_jwt
+    - eu.webuildconsortium.ereceipt_sd_jwt
+    - eu.webuildconsortium.eu_poa_sd_jwt
 
 # ============================================================================
 # COUNTRIES CONFIGURATION
@@ -349,6 +355,12 @@ countries:
       # WE BUILD SCA attestations, see credential_auth_methods
       - "eu.webuildconsortium.sca.user_mdoc"
       - "eu.webuildconsortium.sca.card_dpc_sd_jwt"
+      - "eu.webuildconsortium.sca.iban_mdoc"
+      - "eu.webuildconsortium.sca.iban_sd_jwt"
+      - "eu.webuildconsortium.iban_ov_sd_jwt"
+      - "eu.webuildconsortium.eucc_sd_jwt"
+      - "eu.webuildconsortium.ereceipt_sd_jwt"
+      - "eu.webuildconsortium.eu_poa_sd_jwt"
 
   # A third-party OpenID Connect provider authenticates the user and its
   # userinfo claims become the PID attributes (app/services/countries.py).

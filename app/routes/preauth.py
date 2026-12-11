@@ -41,6 +41,9 @@ from app.services.attributes import getAttributesForm, getAttributesForm2, optio
 from app.services.auth_server import generate_preauth_code
 from app.services.credential_offer import offer_link, pre_authorized_offer
 from app.services.presentation import InvalidFormError, form_formatter, presentation_formatter
+from app.routes.dynamic import form_data_rejected
+from app.services.dynamic_formatter import check_form_data
+from app.services.sca_card import CARD_FIELD, sca_card_choice
 from app.core.errors import CertificateVerificationError
 from app.services.trust import (
     CREDENTIAL_OFFER_REQUEST_CONTEXT,
@@ -165,6 +168,11 @@ def preauthRed() -> Union[str, Tuple[str, int]]:
     session_manager.update_credentials_requested(session_id=session_id, credentials_requested=credentials_requested)
 
     mandatory_attributes = getAttributesForm(credentials_requested)
+    # GRNET fork: the user picks the card an SCA-Card (DPC) is for, by its
+    # card art, as in the other form flows (routes.dynamic, routes.oid4vp).
+    card_choice = sca_card_choice(credentials_requested)
+    if card_choice:
+        mandatory_attributes[CARD_FIELD] = card_choice
     optional_attributes = optional_only(getAttributesForm2(credentials_requested), mandatory_attributes)
 
     current_session = session_manager.get_session(session_id=session_id)
@@ -203,6 +211,15 @@ def preauth_form() -> str:
     except InvalidFormError as e:
         logger.warning(f", Session ID: {session_id}, Attribute form rejected: {safe(e)}")
         return "Invalid attribute form", HTTPStatus.BAD_REQUEST
+
+    # GRNET fork: data the credentials cannot be issued from (e.g. an IBAN
+    # with wrong check digits) is turned down now, with the reason, rather
+    # than when the wallet asks for the credential.
+    problem = check_form_data(cleaned_data, current_session.credentials_requested)
+    if problem:
+        # As in the authorization code flow (routes.dynamic.Dynamic_form).
+        return form_data_rejected(current_session, problem)
+
     session_manager.update_user_data(session_id=session_id, user_data=cleaned_data)
 
     presentation_data = presentation_formatter(
