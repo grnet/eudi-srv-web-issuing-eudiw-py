@@ -128,21 +128,6 @@
          {
             "path":[
                "eu.europa.ec.eudi.pid.1",
-               "birth_place"
-            ],
-            "mandatory":true,
-            "value_type":"full-date",
-            "source":"user",
-            "display":[
-               {
-                  "name":"Birth Place",
-                  "locale":"en"
-               }
-            ]
-         },
-         {
-            "path":[
-               "eu.europa.ec.eudi.pid.1",
                "family_name_birth"
             ],
             "mandatory":false,
@@ -553,6 +538,7 @@
    },
       "issuer_config":{
          "issuing_authority":"Test PID issuer",
+         "attestation_legal_category":"PID",
          "organization_id":"EUDI Wallet Reference Implementation",
          "validity":90,
          "organization_name":"Test PID issuer",

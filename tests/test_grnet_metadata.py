@@ -31,3 +31,27 @@ def test_signing_algorithms_have_the_type_of_their_format(configuration):
         assert all(isinstance(a, int) and not isinstance(a, bool) for a in algorithms), algorithms
     elif configuration["format"] == "dc+sd-jwt":
         assert all(isinstance(a, str) for a in algorithms), algorithms
+
+
+def _claims(configuration):
+    # Health ID also lists its issuing conditions here, without a path.
+    return [c for c in configuration["credential_metadata"]["claims"] if "path" in c]
+
+
+@pytest.mark.parametrize("configuration", list(_configurations()))
+def test_issuer_filled_legal_category_has_a_value(configuration):
+    """The issuer copies attestation_legal_category from issuer_config, so a
+    configuration with the claim but no value cannot be issued (KeyError)."""
+    issuer_claims = {c["path"][-1] for c in _claims(configuration) if c.get("source") == "issuer"}
+    if "attestation_legal_category" in issuer_claims:
+        assert configuration["issuer_config"].get("attestation_legal_category")
+
+
+@pytest.mark.parametrize("configuration", list(_configurations()))
+def test_mdoc_pid_has_only_place_of_birth(configuration):
+    """The PID rulebook's mdoc element is place_of_birth; birth_place would ask
+    the user for it a second time."""
+    if configuration.get("doctype") == "eu.europa.ec.eudi.pid.1":
+        elements = [c["path"][-1] for c in _claims(configuration)]
+        assert "place_of_birth" in elements
+        assert "birth_place" not in elements
