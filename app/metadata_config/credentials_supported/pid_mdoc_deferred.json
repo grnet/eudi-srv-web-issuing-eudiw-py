@@ -17,7 +17,9 @@
       "proof_types_supported":{
          "jwt":{
             "proof_signing_alg_values_supported":[
-               "ES256"
+               "ES256",
+               "ES384",
+               "ES512"
             ],
             "key_attestations_required":{
                "key_storage":[
@@ -31,7 +33,9 @@
          },
          "attestation":{
             "proof_signing_alg_values_supported":[
-               "ES256"
+               "ES256",
+               "ES384",
+               "ES512"
             ],
             "key_attestations_required":{
                "key_storage":[
@@ -317,6 +321,21 @@
          {
             "path":[
                "eu.europa.ec.eudi.pid.1",
+               "unique_persistent_identifier"
+            ],
+            "mandatory":false,
+            "value_type":"string",
+            "source":"user",
+            "display":[
+               {
+                  "name":"Unique Persistent Identifier",
+                  "locale":"en"
+               }
+            ]
+         },
+         {
+            "path":[
+               "eu.europa.ec.eudi.pid.1",
                "sex"
             ],
             "mandatory":false,
@@ -432,6 +451,20 @@
          {
             "path":[
                "eu.europa.ec.eudi.pid.1",
+               "attestation_legal_category"
+            ],
+            "mandatory":true,
+            "source":"issuer",
+            "display":[
+               {
+                  "name":"Attestation Legal Category",
+                  "locale":"en"
+               }
+            ]
+         },
+         {
+            "path":[
+               "eu.europa.ec.eudi.pid.1",
                "document_number"
             ],
             "mandatory":false,
@@ -505,6 +538,7 @@
    },
       "issuer_config":{
          "issuing_authority":"Test PID issuer",
+         "attestation_legal_category":"PID",
          "organization_id":"EUDI Wallet Reference Implementation",
          "validity":90,
          "organization_name":"Test PID issuer",
