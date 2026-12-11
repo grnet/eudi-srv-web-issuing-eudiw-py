@@ -294,8 +294,11 @@ advertises are still this backend's.
 
 **The frontend signs once, at startup**, and caches the result. After a deploy
 that changes the signer, restart it (`docker restart eudiw-frontend`) or it
-keeps serving metadata signed by the old one. The deploy workflow fetches the
-metadata as the wallet does and checks the x5c is this signer.
+keeps serving metadata signed by the old one. The deploy workflow does this
+restart itself, after waiting for any running frontend Deploy to finish: a
+restart during the frontend's roll leaves its new container running under
+compose's temporary name. It then fetches the metadata as the wallet does and
+checks the x5c is this signer.
 
 **Renewing it**, before Dec 3 2027: reissue it in the ETSI profile
 (`WEBUILD/pki/etsi-profile/pid-ds.cnf`), then
