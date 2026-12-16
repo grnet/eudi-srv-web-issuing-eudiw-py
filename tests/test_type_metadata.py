@@ -102,6 +102,8 @@ def test_array_segments():
 import json
 import os
 
+import pytest
+
 CONFIGS = os.path.join(
     os.path.dirname(__file__), "..", "app", "metadata_config", "credentials_supported"
 )
@@ -295,6 +297,15 @@ def test_configured_transaction_data_types_are_defined():
         type_config = _config(file_name).get("issuer_config", {}).get("type_metadata", {})
         for name in type_config.get("transaction_data_types", []):
             assert name in type_metadata.TRANSACTION_DATA_TYPES, (file_name, name)
+
+
+def test_duplicate_transaction_data_type_raises(monkeypatch, tmp_path):
+    for file_name in ["a.json", "b.json"]:
+        (tmp_path / file_name).write_text('{"urn:test:payment:1": {}}', encoding="utf-8")
+    monkeypatch.setattr(type_metadata, "_TRANSACTION_DATA_TYPES_DIR", str(tmp_path))
+
+    with pytest.raises(ValueError, match="b.json.*urn:test:payment:1"):
+        type_metadata._load_transaction_data_types()
 
 
 def test_transaction_data_type_definitions():

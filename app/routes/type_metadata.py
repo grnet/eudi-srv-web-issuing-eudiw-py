@@ -75,7 +75,11 @@ def _load_transaction_data_types() -> Dict[str, Any]:
     for name in sorted(os.listdir(_TRANSACTION_DATA_TYPES_DIR)):
         if name.endswith(".json"):
             with open(os.path.join(_TRANSACTION_DATA_TYPES_DIR, name), encoding="utf-8") as f:
-                types.update(json.load(f))
+                definitions = json.load(f)
+            duplicates = types.keys() & definitions.keys()
+            if duplicates:
+                raise ValueError(f"{name} redefines transaction data types: {sorted(duplicates)}")
+            types.update(definitions)
     return types
 
 
