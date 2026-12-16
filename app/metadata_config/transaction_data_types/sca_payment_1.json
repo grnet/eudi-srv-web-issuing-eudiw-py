@@ -20,6 +20,7 @@
       },
       {
         "path": ["payload", "payee"],
+        "visualisation": 4,
         "display": [
           {"lang": "en", "label": "Payee", "description": "Recipient of the payment"},
           {"lang": "el", "label": "Δικαιούχος", "description": "Παραλήπτης της πληρωμής"}
@@ -59,6 +60,7 @@
       },
       {
         "path": ["payload", "pisp"],
+        "visualisation": 4,
         "display": [
           {"lang": "en", "label": "Payment initiation service", "description": "Provider that initiates the payment on your behalf"},
           {"lang": "el", "label": "Υπηρεσία εκκίνησης πληρωμής", "description": "Πάροχος που εκκινεί την πληρωμή για λογαριασμό σας"}
@@ -138,6 +140,7 @@
       },
       {
         "path": ["payload", "recurrence"],
+        "visualisation": 4,
         "display": [
           {"lang": "en", "label": "Recurring payment", "description": "The payment repeats"},
           {"lang": "el", "label": "Επαναλαμβανόμενη πληρωμή", "description": "Η πληρωμή επαναλαμβάνεται"}
@@ -177,6 +180,7 @@
       },
       {
         "path": ["payload", "recurrence", "mit_options"],
+        "visualisation": 4,
         "display": [
           {"lang": "en", "label": "Payee-initiated payments", "description": "Terms of the payments the payee initiates"},
           {"lang": "el", "label": "Πληρωμές από τον δικαιούχο", "description": "Όροι των πληρωμών που εκκινεί ο δικαιούχος"}

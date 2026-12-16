@@ -311,7 +311,8 @@ def test_duplicate_transaction_data_type_raises(monkeypatch, tmp_path):
 def test_transaction_data_type_definitions():
     """TS12 sections 3.3 and 4.1: each type has its schema, labels in every
     language for every claim of the payload, a visualisation level for every
-    leaf, and the UI labels."""
+    leaf, level 4 for every object (CS-012 7.3 item 5 would default it to 3),
+    and the UI labels."""
     for name, definition in type_metadata.TRANSACTION_DATA_TYPES.items():
         for embedded, referenced in [("schema", "schema_uri"), ("claims", "claims_uri"),
                                      ("ui_labels", "ui_labels_uri")]:
@@ -327,7 +328,7 @@ def test_transaction_data_type_definitions():
             if path in leaves:
                 assert claim["visualisation"] in (1, 2, 3, 4), path
             else:
-                assert "visualisation" not in claim, path
+                assert claim["visualisation"] == 4, path
 
         ui_labels = definition["ui_labels"]
         assert "affirmative_action_label" in ui_labels, name
