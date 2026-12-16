@@ -58,7 +58,7 @@ is at its vct, `/credentials/sca/iban/1.0`. SCA-Card (DPC) has the WE BUILD base
 only by vct, at `/type-metadata/<vct>`, and not from the vct URL itself:
 
 - `category: urn:eu:europa:ec:eudi:sua:sca` (TS12 section 3), so that wallets process them as SCA attestations.
-- `transaction_data_types` with `urn:eudi:sca:payment:1` (TS12 section 4.1, CS-12 section 7.2 item 5), from
+- `transaction_data_types` with `urn:eudi:sca:payment:1` (TS12 section 4.1, CS-12 section 7.2 item 4), from
   `app/metadata_config/transaction_data_types/sca_payment_1.json`: the schema by `schema_uri`, claim labels in
   `en` and `el` with a `visualisation` level, and the UI labels.
 

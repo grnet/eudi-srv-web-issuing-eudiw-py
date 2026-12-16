@@ -274,7 +274,7 @@ def _schema_paths(schema, path=("payload",)):
 
 
 def test_sca_types_publish_ts12_metadata():
-    """TS12 sections 3 and 4.1, WE BUILD CS-12 section 7.2 item 5: SCA-IBAN and
+    """TS12 sections 3 and 4.1, WE BUILD CS-12 section 7.2 item 4: SCA-IBAN and
     SCA-Card (DPC) are of the SCA category and allow payment:1, keyed by its
     URN and referencing the built-in schema by schema_uri."""
     for file_name in SCA_TS12:
