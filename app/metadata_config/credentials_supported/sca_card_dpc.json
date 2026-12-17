@@ -185,6 +185,10 @@
                   }
                }
             ]
+         },
+         "type_metadata":{
+            "category":"urn:eu:europa:ec:eudi:sua:sca",
+            "transaction_data_types":["urn:eudi:sca:payment:1"]
          }
       }
    }
